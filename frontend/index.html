@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>User Form</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="container">
+    <h2>User Registration</h2>
+
+    <form id="userForm">
+      <label>Username:</label>
+      <input type="text" id="username" placeholder="Enter username" required />
+
+      <label>Email:</label>
+      <input type="email" id="email" placeholder="Enter email" required />
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const form = document.getElementById("userForm");
+    const message = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = document.getElementById("username").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      try {
+        const res = await fetch("http://localhost:4000/api/users", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          message.style.color = "green";
+          message.textContent = "User inserted successfully!";
+          form.reset();
+        } else {
+          message.style.color = "red";
+          message.textContent = "Error: " + data.error;
+        }
+      } catch (err) {
+        message.style.color = "red";
+        message.textContent = "Connection error: Backend not reachable!";
+      }
+    });
+  </script>
+
+</body>
+</html>
